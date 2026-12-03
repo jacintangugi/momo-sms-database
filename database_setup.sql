@@ -1,16 +1,11 @@
--- ============================================================================
--- MoMo SMS Data Processing System - Database Setup Script
--- Matches the 5-Table ERD Schema
--- ============================================================================
 
 DROP DATABASE IF EXISTS momo_sms_db;
 CREATE DATABASE momo_sms_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE momo_sms_db;
 
--- ----------------------------------------------------------------------------
+
 -- 1. TABLE: users
--- ----------------------------------------------------------------------------
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     user_id INT AUTO_INCREMENT PRIMARY KEY COMMENT 'Unique identifier for each user or entity',
     full_name VARCHAR(100) NOT NULL COMMENT 'Full name of customer, merchant, agent, or service',
     phone_number VARCHAR(15) NULL COMMENT 'Phone number (may be masked, e.g., *****013 or 250795963036)',
@@ -20,10 +15,9 @@ CREATE TABLE users (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Timestamp when the user record was created'
 ) ENGINE=InnoDB COMMENT='Stores account owners, individuals, merchants, agents, and services';
 
--- ----------------------------------------------------------------------------
+    
 -- 2. TABLE: transaction_categories
--- ----------------------------------------------------------------------------
-CREATE TABLE transaction_categories (
+CREATE TABLE IF NOT EXISTS transaction_categories (
     category_id INT AUTO_INCREMENT PRIMARY KEY COMMENT 'Unique identifier for transaction category',
     category_name VARCHAR(50) UNIQUE NOT NULL COMMENT 'Unique name of the transaction category',
     ussd_code VARCHAR(10) NULL COMMENT 'USSD prefix code from SMS (e.g., 165, 113, 162, 164)',
@@ -31,10 +25,9 @@ CREATE TABLE transaction_categories (
     description VARCHAR(255) NULL COMMENT 'Description of the transaction category'
 ) ENGINE=InnoDB COMMENT='Classifies MoMo transactions by type and fund direction';
 
--- ----------------------------------------------------------------------------
+
 -- 3. TABLE: transactions
--- ----------------------------------------------------------------------------
-CREATE TABLE transactions (
+CREATE TABLE IF NOT EXISTS transactions (
     transaction_id INT AUTO_INCREMENT PRIMARY KEY COMMENT 'Internal auto-incrementing primary key',
     category_id INT NOT NULL COMMENT 'Foreign key referencing transaction_categories',
     financial_tx_id VARCHAR(20) UNIQUE NULL COMMENT 'MTN MoMo Financial Transaction Id or TxId (e.g., 76662021700)',
@@ -57,10 +50,10 @@ CREATE TABLE transactions (
     CONSTRAINT chk_balance_non_negative CHECK (balance_after IS NULL OR balance_after >= 0)
 ) ENGINE=InnoDB COMMENT='Core table storing all parsed MTN MoMo financial transactions';
 
--- ----------------------------------------------------------------------------
+
 -- 4. TABLE: transaction_parties (Junction Table resolving M:N between Users & Transactions)
--- ----------------------------------------------------------------------------
-CREATE TABLE transaction_parties (
+
+CREATE TABLE IF NOT EXISTS transaction_parties (
     transaction_id INT NOT NULL COMMENT 'PK, FK referencing transactions',
     party_role ENUM('sender', 'receiver') NOT NULL COMMENT 'One sender and one receiver per transaction',
     user_id INT NOT NULL COMMENT 'FK referencing users',
@@ -72,10 +65,8 @@ CREATE TABLE transaction_parties (
         REFERENCES users(user_id) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB COMMENT='Associative table linking sender and receiver users to each transaction';
 
--- ----------------------------------------------------------------------------
 -- 5. TABLE: system_logs
--- ----------------------------------------------------------------------------
-CREATE TABLE system_logs (
+CREATE TABLE IF NOT EXISTS system_logs (
     log_id INT AUTO_INCREMENT PRIMARY KEY COMMENT 'Unique identifier for each system log entry',
     transaction_id INT NULL COMMENT 'FK referencing transactions (failed parses may have no transaction)',
     log_level ENUM('INFO', 'WARNING', 'ERROR') NOT NULL COMMENT 'Severity level of the log event',
@@ -88,11 +79,52 @@ CREATE TABLE system_logs (
         REFERENCES transactions(transaction_id) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB COMMENT='Tracks XML parsing, database insertion, duplicates, and errors';
 
--- ============================================================================
 -- INDEXES FOR QUERY PERFORMANCE
--- ============================================================================
 CREATE INDEX idx_transactions_datetime ON transactions(transaction_datetime);
 CREATE INDEX idx_transactions_status ON transactions(status);
 CREATE INDEX idx_parties_user_id ON transaction_parties(user_id);
 CREATE INDEX idx_users_phone ON users(phone_number);
 CREATE INDEX idx_logs_event_level ON system_logs(event_type, log_level);
+
+
+INSERT INTO users (full_name, phone_number, merchant_code, account_number, user_type) VALUES 
+('Abebe Chala CHEBUDIE', '250795963036', NULL, '36521838', 'account_owner'), 
+('Jane Smith', '*********013', '12845', NULL, 'individual'), 
+('Samuel Carter', '250791666666', '95464', NULL, 'individual'), 
+('Agent Sophia', '250790777777', NULL, NULL, 'agent'), 
+('DIRECT PAYMENT LTD', NULL, NULL, NULL, 'business'), 
+('MTN Cash Power', NULL, NULL, NULL, 'service'); 
+
+
+INSERT INTO transaction_categories (category_name, ussd_code, direction, description) VALUES 
+('P2P Incoming Transfer', '165', 'incoming', 'Money received from another MoMo user'), 
+('P2P Outgoing Transfer', '165', 'outgoing', 'Money transferred to another MoMo user'), 
+('Merchant Code Payment', NULL, 'outgoing', 'Payment made to a MoMo merchant code'), 
+('Bank Cash Deposit', '113', 'incoming', 'Cash deposit added via bank integration'), 
+('Utility & Bill Payment', '162', 'outgoing', 'Payments for electricity tokens or airtime');
+
+INSERT INTO transactions ( category_id, financial_tx_id, external_tx_id, amount, fee, balance_after, currency, transaction_datetime, sms_received_at, sender_message, status, raw_sms_body ) VALUES 
+(1, '76662021700', NULL, 2000.00, 0.00, 2000.00, 'RWF', '2024-05-10 16:30:51', '2024-05-10 16:30:58', NULL, 'completed', 'You have received 2000 RWF from Jane Smith (*********013) on your mobile money account at 2024-05-10 16:30:51. Message from sender: . Your new balance:2000 RWF. Financial Transaction Id: 76662021700.'), 
+(3, '73214484437', NULL, 1000.00, 0.00, 1000.00, 'RWF', '2024-05-10 16:31:39', '2024-05-10 16:31:46', NULL, 'completed', 'TxId: 73214484437. Your payment of 1,000 RWF to Jane Smith 12845 has been completed at 2024-05-10 16:31:39. Your new balance: 1,000 RWF. Fee was 0 RWF.'), 
+(4, '11300000001', NULL, 40000.00, 0.00, 40400.00, 'RWF', '2024-05-11 18:43:49', '2024-05-11 18:45:36', NULL, 'completed', '*113*R*A bank deposit of 40000 RWF has been added to your mobile money account at 2024-05-11 18:43:49. Your NEW BALANCE :40400 RWF. Cash Deposit::CASH::::0::250795963036.Thank you for using MTN MobileMoney.*EN#'), 
+(2, '16500000001', NULL, 10000.00, 100.00, 28300.00, 'RWF', '2024-05-11 20:34:47', '2024-05-11 20:34:55', NULL, 'completed', '*165*S*10000 RWF transferred to Samuel Carter (250791666666) from 36521838 at 2024-05-11 20:34:47 . Fee was: 100 RWF. New balance: 28300 RWF.'), 
+(5, '14103506143', NULL, 4000.00, 0.00, 800.00, 'RWF', '2024-05-26 13:31:00', '2024-05-26 13:31:07', NULL, 'completed', '*162*TxId:14103506143*S*Your payment of 4000 RWF to MTN Cash Power with token 72962-79980-44699-06073 has been completed at 2024-05-26 13:31:00. Fee was 0 RWF. Your new balance: 800 RWF . Message: - -. *EN#'); 
+
+INSERT INTO transaction_parties (transaction_id, party_role, user_id) VALUES
+(1, 'sender', 2), -- Jane Smith sent 2000 RWF
+(1, 'receiver', 1), -- Abebe Chala CHEBUDIE received
+(2, 'sender', 1), -- Abebe Chala CHEBUDIE sent 1000 RWF
+(2, 'receiver', 2), -- Jane Smith received
+(3, 'sender', 5), -- Bank / External entity deposited
+(3, 'receiver', 1), -- Abebe Chala CHEBUDIE received
+(4, 'sender', 1), -- Abebe Chala CHEBUDIE sent 10000 RWF
+(4, 'receiver', 3), -- Samuel Carter received
+(5, 'sender', 1), -- Abebe Chala CHEBUDIE paid 4000 RWF
+(5, 'receiver', 6); -- MTN Cash Power received 
+
+INSERT INTO system_logs (transaction_id, log_level, event_type, message, source_sms_date) VALUES
+(1, 'INFO', 'INSERTED', 'Successfully parsed and inserted incoming P2P transfer 76662021700', 1715351458724),
+(2, 'INFO', 'INSERTED', 'Successfully parsed and inserted merchant payment 73214484437', 1715351506754),
+(3, 'INFO', 'INSERTED', 'Bank deposit of 40000 RWF recorded', 1715445936412),
+(4, 'WARNING', 'DUPLICATE', 'Duplicate SMS skipped during batch re-run check', 1715452495316),
+(NULL, 'ERROR', 'PARSE_FAILED', 'OTP verification SMS ignored (not a financial transaction)', 1716722251279); 
