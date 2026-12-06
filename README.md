@@ -1,4 +1,4 @@
-# momo-sms-datab# MoMo SMS Data Processing System — Group D
+ MoMo SMS Data Processing System — Group D
 
 A normalized MySQL relational database and JSON serialization layer designed to parse, store, secure, and query MTN Mobile Money (MoMo) SMS transaction records.
 
