@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "User",
+  "description": "Matches the users SQL table.",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "integer"
+    },
+    "full_name": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "phone_number": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 15
+    },
+    "merchant_code": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 10
+    },
+    "account_number": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 20
+    },
+    "user_type": {
+      "type": "string",
+      "enum": [
+        "account_owner",
+        "individual",
+        "merchant",
+        "agent",
+        "business",
+        "service"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "full_name",
+    "user_type"
+  ],
+  "additionalProperties": false
+}

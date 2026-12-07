@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Transaction Category",
+  "description": "Matches transaction_categories.",
+  "type": "object",
+  "properties": {
+    "category_id": {
+      "type": "integer"
+    },
+    "category_name": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "ussd_code": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 10
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "incoming",
+        "outgoing"
+      ]
+    },
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 255
+    }
+  },
+  "required": [
+    "category_name",
+    "direction"
+  ],
+  "additionalProperties": false
+}

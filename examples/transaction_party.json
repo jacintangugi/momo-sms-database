@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Transaction Party",
+  "description": "Represents one row in transaction_parties.",
+  "type": "object",
+  "properties": {
+    "transaction_id": {
+      "type": "integer"
+    },
+    "party_role": {
+      "type": "string",
+      "enum": [
+        "sender",
+        "receiver"
+      ]
+    },
+    "user_id": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "transaction_id",
+    "party_role",
+    "user_id"
+  ],
+  "additionalProperties": false
+}

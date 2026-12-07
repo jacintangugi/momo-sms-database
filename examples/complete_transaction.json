@@ -1,0 +1,277 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Complete Transaction API Response",
+  "description": "Combined API response serialized from related SQL tables.",
+  "type": "object",
+  "properties": {
+    "transaction_id": {
+      "type": "integer"
+    },
+    "financial_tx_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 20
+    },
+    "external_tx_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 20
+    },
+    "amount": {
+      "type": "number"
+    },
+    "fee": {
+      "type": "number"
+    },
+    "balance_after": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "currency": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 3
+    },
+    "transaction_datetime": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sms_received_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sender_message": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 255
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "completed",
+        "pending",
+        "failed"
+      ]
+    },
+    "raw_sms_body": {
+      "type": "string"
+    },
+    "category": {
+      "type": "object",
+      "properties": {
+        "category_id": {
+          "type": "integer"
+        },
+        "category_name": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "ussd_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 10
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "incoming",
+            "outgoing"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 255
+        }
+      },
+      "required": [
+        "category_name",
+        "direction"
+      ],
+      "additionalProperties": false
+    },
+    "sender": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "user_id": {
+              "type": "integer"
+            },
+            "full_name": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "phone_number": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 15
+            },
+            "merchant_code": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 10
+            },
+            "account_number": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 20
+            },
+            "user_type": {
+              "type": "string",
+              "enum": [
+                "account_owner",
+                "individual",
+                "merchant",
+                "agent",
+                "business",
+                "service"
+              ]
+            }
+          },
+          "required": [
+            "full_name",
+            "user_type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "receiver": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "user_id": {
+              "type": "integer"
+            },
+            "full_name": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "phone_number": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 15
+            },
+            "merchant_code": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 10
+            },
+            "account_number": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 20
+            },
+            "user_type": {
+              "type": "string",
+              "enum": [
+                "account_owner",
+                "individual",
+                "merchant",
+                "agent",
+                "business",
+                "service"
+              ]
+            }
+          },
+          "required": [
+            "full_name",
+            "user_type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "system_logs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "log_id": {
+            "type": "integer"
+          },
+          "transaction_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "log_level": {
+            "type": "string",
+            "enum": [
+              "INFO",
+              "WARNING",
+              "ERROR"
+            ]
+          },
+          "event_type": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "message": {
+            "type": "string"
+          },
+          "source_sms_date": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "log_level",
+          "event_type",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "amount",
+    "fee",
+    "currency",
+    "transaction_datetime",
+    "sms_received_at",
+    "status",
+    "raw_sms_body",
+    "category"
+  ],
+  "additionalProperties": false
+}

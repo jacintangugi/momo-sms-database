@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Transaction",
+  "description": "Matches transactions.",
+  "type": "object",
+  "properties": {
+    "transaction_id": {
+      "type": "integer"
+    },
+    "category_id": {
+      "type": "integer"
+    },
+    "financial_tx_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 20
+    },
+    "external_tx_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 20
+    },
+    "amount": {
+      "type": "number"
+    },
+    "fee": {
+      "type": "number"
+    },
+    "balance_after": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "currency": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 3
+    },
+    "transaction_datetime": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sms_received_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sender_message": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 255
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "completed",
+        "pending",
+        "failed"
+      ]
+    },
+    "raw_sms_body": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "category_id",
+    "amount",
+    "fee",
+    "currency",
+    "transaction_datetime",
+    "sms_received_at",
+    "status",
+    "raw_sms_body"
+  ],
+  "additionalProperties": false
+}
