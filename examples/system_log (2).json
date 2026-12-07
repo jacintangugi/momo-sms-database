@@ -1,48 +1,71 @@
+
 {
+  // Specifies the JSON Schema version being used
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+
+  // Name of the schema
   "title": "System Log",
+
+  // Describes what this schema represents
   "description": "Matches system_logs.",
+
+  // Defines the data as an object
   "type": "object",
+
+  // Lists all the fields that a system log can contain
   "properties": {
     "log_id": {
+      // Unique identifier for each log entry
       "type": "integer"
     },
+
     "transaction_id": {
-      "type": [
-        "integer",
-        "null"
-      ]
+      // Transaction ID can be a whole number or null if not available
+      "type": ["integer", "null"]
     },
+
     "log_level": {
+      // Indicates the seriousness of the logged event
       "type": "string",
-      "enum": [
-        "INFO",
-        "WARNING",
-        "ERROR"
-      ]
+
+      // Only these three log levels are allowed
+      "enum": ["INFO", "WARNING", "ERROR"]
     },
+
     "event_type": {
+      // Describes the type of event being recorded
       "type": "string",
+
+      // Limits the event type to 50 characters
       "maxLength": 50
     },
+
     "message": {
+      // Stores a description or details about the event
       "type": "string"
     },
+
     "source_sms_date": {
-      "type": [
-        "integer",
-        "null"
-      ]
+      // Stores the original SMS date as an integer or null
+      "type": ["integer", "null"]
     },
+
     "created_at": {
+      // Records when the system log was created
       "type": "string",
+
+      // Requires the date and time to follow date-time format
       "format": "date-time"
     }
   },
+
+  // These fields must be provided when creating a system log
   "required": [
     "log_level",
     "event_type",
     "message"
   ],
+
+  // Prevents fields that are not defined in properties
   "additionalProperties": false
 }
