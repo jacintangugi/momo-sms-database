@@ -1,4 +1,5 @@
 {
+  "$comment": "JSON Schema for the transaction_parties junction table resolving the M:N relationship between users and transactions.",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Transaction Party",
   "description": "Represents one row in transaction_parties.",

@@ -93,8 +93,8 @@ The schemas in [`examples/json_schemas.json`](examples/json_schemas.json) repres
 
 | Team Member | Role | Key Contributions |
 | :--- | :--- | :--- |
-| **Jacinta Wacuka Ngugi** | Repository Lead & SQL Implementation | Repository management, `database/database_setup.sql` DDL/DML, index optimization, CRUD testing |
-| **Hildegardine Ihirwe** | Database Security & Documentation | Security triggers, PII masking view (`vw_masked_transactions`), RBAC permissions, `README.md` & design report |
-| **Divinefavour Joseph Oluwadamilare** | ERD Architecture & Normalization | 3NF entity modeling, `docs/erd_diagram.pdf`, cardinality & junction table design |
-| **Patience Okyere Agyapong** | JSON Data Modeling & Serialization | `examples/json_schemas.json`, SQL-to-JSON mapping documentation, payload validation |
-| **Rebecca Adhiambo Oduor** | Quality Assurance & Project Tracking | Data dictionary verification, Scrum board management, team participation sheet & test screenshots |
+| **Jacinta Wacuka Ngugi** | Repository Lead & JSON Modeling | Repository management, `complete_transaction.json`, `system_log.json`, index optimization & CRUD testing |
+| **Hildegardine Ihirwe** | JSON Modeling & Documentation | `transaction.json`, `transaction_category.json`, `README.md` & technical documentation |
+| **Divinefavour Joseph Oluwadamilare** | ERD Architecture & Design Report | 3NF entity modeling, `docs/erd_diagram.pdf`, cardinality & junction table design, full PDF design document |
+| **Patience Okyere Agyapong** | Database Security & JSON Modeling | Security triggers, PII masking view (`vw_masked_transactions`), RBAC permissions, `transaction_party.json`, `user.json`, SQL-to-JSON mapping |
+| **Rebecca Adhiambo Oduor** | Database Implementation & Project Tracking | `database/database_setup.sql` DDL/DML & value insertion, data dictionary verification, Scrum board management, team participation sheet & test screenshots |
