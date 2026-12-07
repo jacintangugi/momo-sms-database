@@ -2,155 +2,135 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Complete Transaction API Response",
   "description": "Combined API response serialized from related SQL tables.",
+  "$comment": "One JSON object = one row of the transactions table, joined with its category, sender, receiver, and related system_logs rows.",
   "type": "object",
   "properties": {
     "transaction_id": {
+      "description": "Primary key of the transaction in the database (auto-generated).",
       "type": "integer"
     },
     "financial_tx_id": {
-      "type": [
-        "string",
-        "null"
-      ],
+      "description": "Financial transaction ID printed in the SMS by the mobile money provider. Null if the SMS does not include one.",
+      "type": ["string", "null"],
       "maxLength": 20
     },
     "external_tx_id": {
-      "type": [
-        "string",
-        "null"
-      ],
+      "description": "Transaction ID from an external system (e.g. a merchant or partner platform). Null if not applicable.",
+      "type": ["string", "null"],
       "maxLength": 20
     },
     "amount": {
+      "description": "Amount of money moved in this transaction, in the given currency.",
       "type": "number"
     },
     "fee": {
+      "description": "Fee charged for the transaction. Use 0 when no fee applies.",
       "type": "number"
     },
     "balance_after": {
-      "type": [
-        "number",
-        "null"
-      ]
+      "description": "Account balance reported in the SMS after the transaction. Null if the SMS does not report a balance.",
+      "type": ["number", "null"]
     },
     "currency": {
+      "description": "3-letter ISO 4217 currency code (e.g. RWF).",
       "type": "string",
       "minLength": 3,
       "maxLength": 3
     },
     "transaction_datetime": {
+      "description": "When the transaction actually happened (ISO 8601 date-time).",
       "type": "string",
       "format": "date-time"
     },
     "sms_received_at": {
+      "description": "When the SMS notification was received on the phone (ISO 8601). May differ slightly from transaction_datetime.",
       "type": "string",
       "format": "date-time"
     },
     "sender_message": {
-      "type": [
-        "string",
-        "null"
-      ],
+      "description": "Optional free-text note the sender attached to the transfer. Null if none.",
+      "type": ["string", "null"],
       "maxLength": 255
     },
     "status": {
+      "description": "Current state of the transaction.",
       "type": "string",
-      "enum": [
-        "completed",
-        "pending",
-        "failed"
-      ]
+      "enum": ["completed", "pending", "failed"]
     },
     "raw_sms_body": {
+      "description": "The original, unmodified SMS text, kept for auditing and re-parsing.",
       "type": "string"
     },
     "category": {
+      "description": "Transaction type, from the transaction_categories table (one-to-many: a category has many transactions).",
       "type": "object",
       "properties": {
         "category_id": {
+          "description": "Primary key of the category.",
           "type": "integer"
         },
         "category_name": {
+          "description": "Human-readable category name (e.g. 'Money Transfer', 'Airtime Purchase').",
           "type": "string",
           "maxLength": 50
         },
         "ussd_code": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "description": "USSD shortcode associated with this category, if any.",
+          "type": ["string", "null"],
           "maxLength": 10
         },
         "direction": {
+          "description": "Whether money comes into or leaves the account owner's wallet.",
           "type": "string",
-          "enum": [
-            "incoming",
-            "outgoing"
-          ]
+          "enum": ["incoming", "outgoing"]
         },
         "description": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "description": "Longer explanation of what this category covers.",
+          "type": ["string", "null"],
           "maxLength": 255
         }
       },
-      "required": [
-        "category_name",
-        "direction"
-      ],
+      "required": ["category_name", "direction"],
       "additionalProperties": false
     },
     "sender": {
+      "description": "User who sent the money, from the users table. Null when the SMS does not identify a sender.",
+      "$comment": "Same shape as 'receiver'. Both reference the users table (two foreign keys on transactions).",
       "oneOf": [
         {
           "type": "object",
           "properties": {
             "user_id": {
+              "description": "Primary key of the user.",
               "type": "integer"
             },
             "full_name": {
+              "description": "Full name of the person or business as shown in the SMS.",
               "type": "string",
               "maxLength": 100
             },
             "phone_number": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "description": "Phone number of the user. Null if not provided.",
+              "type": ["string", "null"],
               "maxLength": 15
             },
             "merchant_code": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "description": "Merchant code, for merchant payments only. Null otherwise.",
+              "type": ["string", "null"],
               "maxLength": 10
             },
             "account_number": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "description": "Bank or wallet account number, if available.",
+              "type": ["string", "null"],
               "maxLength": 20
             },
             "user_type": {
+              "description": "Role of this user in the system.",
               "type": "string",
-              "enum": [
-                "account_owner",
-                "individual",
-                "merchant",
-                "agent",
-                "business",
-                "service"
-              ]
+              "enum": ["account_owner", "individual", "merchant", "agent", "business", "service"]
             }
           },
-          "required": [
-            "full_name",
-            "user_type"
-          ],
+          "required": ["full_name", "user_type"],
           "additionalProperties": false
         },
         {
@@ -159,54 +139,43 @@
       ]
     },
     "receiver": {
+      "description": "User who received the money, from the users table. Null when the SMS does not identify a receiver.",
+      "$comment": "Same shape as 'sender'.",
       "oneOf": [
         {
           "type": "object",
           "properties": {
             "user_id": {
+              "description": "Primary key of the user.",
               "type": "integer"
             },
             "full_name": {
+              "description": "Full name of the person or business as shown in the SMS.",
               "type": "string",
               "maxLength": 100
             },
             "phone_number": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "description": "Phone number of the user. Null if not provided.",
+              "type": ["string", "null"],
               "maxLength": 15
             },
             "merchant_code": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "description": "Merchant code, for merchant payments only. Null otherwise.",
+              "type": ["string", "null"],
               "maxLength": 10
             },
             "account_number": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "description": "Bank or wallet account number, if available.",
+              "type": ["string", "null"],
               "maxLength": 20
             },
             "user_type": {
+              "description": "Role of this user in the system.",
               "type": "string",
-              "enum": [
-                "account_owner",
-                "individual",
-                "merchant",
-                "agent",
-                "business",
-                "service"
-              ]
+              "enum": ["account_owner", "individual", "merchant", "agent", "business", "service"]
             }
           },
-          "required": [
-            "full_name",
-            "user_type"
-          ],
+          "required": ["full_name", "user_type"],
           "additionalProperties": false
         },
         {
@@ -215,50 +184,44 @@
       ]
     },
     "system_logs": {
+      "description": "Processing logs related to this transaction (one-to-many). Empty array if there are none.",
       "type": "array",
       "items": {
         "type": "object",
         "properties": {
           "log_id": {
+            "description": "Primary key of the log entry.",
             "type": "integer"
           },
           "transaction_id": {
-            "type": [
-              "integer",
-              "null"
-            ]
+            "description": "Foreign key to the transaction. Null for logs not tied to a specific transaction (e.g. a parse failure).",
+            "type": ["integer", "null"]
           },
           "log_level": {
+            "description": "Severity of the log entry.",
             "type": "string",
-            "enum": [
-              "INFO",
-              "WARNING",
-              "ERROR"
-            ]
+            "enum": ["INFO", "WARNING", "ERROR"]
           },
           "event_type": {
+            "description": "Short label for what happened (e.g. 'SMS_PARSED', 'PARSE_ERROR').",
             "type": "string",
             "maxLength": 50
           },
           "message": {
+            "description": "Detailed log message.",
             "type": "string"
           },
           "source_sms_date": {
-            "type": [
-              "integer",
-              "null"
-            ]
+            "description": "Timestamp of the source SMS as stored in the XML export (integer, typically epoch milliseconds). Null if unknown.",
+            "type": ["integer", "null"]
           },
           "created_at": {
+            "description": "When this log entry was created (ISO 8601).",
             "type": "string",
             "format": "date-time"
           }
         },
-        "required": [
-          "log_level",
-          "event_type",
-          "message"
-        ],
+        "required": ["log_level", "event_type", "message"],
         "additionalProperties": false
       }
     }
