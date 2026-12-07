@@ -164,41 +164,6 @@ BEGIN
 END//
 DELIMITER ;
 
--- Part 4: Trigger that protects the original SMS text
-DROP TRIGGER IF EXISTS trg_tx_protect_raw_sms;
-DELIMITER //
-CREATE TRIGGER trg_tx_protect_raw_sms
-BEFORE UPDATE ON transactions
-FOR EACH ROW
-BEGIN
-  IF NEW.raw_sms_body <> OLD.raw_sms_body THEN
-    SIGNAL SQLSTATE '45000'
-      SET MESSAGE_TEXT = 'raw_sms_body is read-only';
-  END IF;
-END//
-DELIMITER ;
-
-
-DROP TRIGGER IF EXISTS trg_tx_validate_security;
-DELIMITER //
-CREATE TRIGGER trg_tx_validate_security
-BEFORE INSERT ON transactions
-FOR EACH ROW
-BEGIN
-  IF LOWER(NEW.raw_sms_body) LIKE '%one-time password%' OR LOWER(NEW.raw_sms_body) LIKE '%otp%' THEN
-    SIGNAL SQLSTATE '45000'
-      SET MESSAGE_TEXT = 'SECURITY VIOLATION: OTP messages cannot be stored in transactions';
-  END IF;
-
-
-  IF NEW.currency NOT IN ('RWF', 'USD', 'EUR') THEN
-    SIGNAL SQLSTATE '45000'
-      SET MESSAGE_TEXT = 'ACCURACY VIOLATION: Invalid currency code';
-  END IF;
-END//
-DELIMITER ;
-
-
 DROP TRIGGER IF EXISTS trg_tx_prevent_delete;
 DELIMITER //
 CREATE TRIGGER trg_tx_prevent_delete
@@ -268,13 +233,13 @@ JOIN users r ON tp_r.user_id = r.user_id;
 
 
 CREATE USER IF NOT EXISTS 'momo_reader'@'localhost'
-  IDENTIFIED BY 'Change_This_Password1';
+  IDENTIFIED BY 'REPLACE_WITH_A_UNIQUE_STRONG_READER_PASSWORD';
 GRANT SELECT ON momo_sms_db.vw_masked_transactions TO 'momo_reader'@'localhost';
 GRANT SELECT ON momo_sms_db.transaction_categories TO 'momo_reader'@'localhost';
 
 
 CREATE USER IF NOT EXISTS 'momo_etl'@'localhost'
-  IDENTIFIED BY 'Change_This_EtlPass2';
+  IDENTIFIED BY 'REPLACE_WITH_A_UNIQUE_STRONG_ETL_PASSWORD';
 GRANT SELECT, INSERT, UPDATE ON momo_sms_db.* TO 'momo_etl'@'localhost';
 
 
