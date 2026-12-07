@@ -1,71 +1,51 @@
 
 {
-  // Specifies the JSON Schema version being used
+  "$comment": "JSON Schema for the system_logs table, which stores system events, warnings, errors and transaction-related activities.",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-
-  // Name of the schema
   "title": "System Log",
-
-  // Describes what this schema represents
   "description": "Matches system_logs.",
-
-  // Defines the data as an object
   "type": "object",
-
-  // Lists all the fields that a system log can contain
   "properties": {
     "log_id": {
-      // Unique identifier for each log entry
+      "$comment": "Unique identifier for each system log entry.",
       "type": "integer"
     },
-
     "transaction_id": {
-      // Transaction ID can be a whole number or null if not available
+      "$comment": "References the related transaction. Can be null if no transaction is associated with the log.",
       "type": ["integer", "null"]
     },
-
     "log_level": {
-      // Indicates the seriousness of the logged event
+      "$comment": "Indicates the seriousness of the logged event. Only INFO, WARNING or ERROR are allowed.",
       "type": "string",
-
-      // Only these three log levels are allowed
-      "enum": ["INFO", "WARNING", "ERROR"]
+      "enum": [
+        "INFO",
+        "WARNING",
+        "ERROR"
+      ]
     },
-
     "event_type": {
-      // Describes the type of event being recorded
+      "$comment": "Describes the type of event being recorded, with a maximum of 50 characters.",
       "type": "string",
-
-      // Limits the event type to 50 characters
       "maxLength": 50
     },
-
     "message": {
-      // Stores a description or details about the event
+      "$comment": "Stores a description or details about the logged event.",
       "type": "string"
     },
-
     "source_sms_date": {
-      // Stores the original SMS date as an integer or null
+      "$comment": "Stores the original SMS date as an integer or null if unavailable.",
       "type": ["integer", "null"]
     },
-
     "created_at": {
-      // Records when the system log was created
+      "$comment": "Records when the system log entry was created using the date-time format.",
       "type": "string",
-
-      // Requires the date and time to follow date-time format
       "format": "date-time"
     }
   },
-
-  // These fields must be provided when creating a system log
   "required": [
     "log_level",
     "event_type",
     "message"
   ],
-
-  // Prevents fields that are not defined in properties
   "additionalProperties": false
 }
