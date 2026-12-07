@@ -4,7 +4,7 @@ A normalized MySQL relational database and JSON serialization layer designed to 
 
 * **GitHub Repository:** [jacintangugi/momo-sms-database](https://github.com/jacintangugi/momo-sms-database)
 * **Scrum Board:** [Group D Sprint Board](PASTE_YOUR_SCRUM_BOARD_LINK_HERE)
-* **Team Participation Sheet:** [Group D Participation & Meeting Log](PASTE_YOUR_TEAM_SHEET_LINK_HERE)
+* **Team Participation Sheet:** [Group D Participation & Meeting Log](https://docs.google.com/spreadsheets/d/1PtXsLqdAocMlh30LwCBjuB82w9SY7z2gVWfdy02zTrM/edit?gid=0#gid=0)
 
 ---
 
@@ -96,5 +96,5 @@ The schemas in [`examples/json_schemas.json`](examples/json_schemas.json) repres
 | **Jacinta Wacuka Ngugi** | Repository Lead & JSON Modeling | Repository management, `complete_transaction.json`, `system_log.json`, index optimization & CRUD testing |
 | **Hildegardine Ihirwe** | JSON Modeling & Documentation | `transaction.json`, `transaction_category.json`, `README.md` & technical documentation |
 | **Divinefavour Joseph Oluwadamilare** | ERD Architecture & Design Report | 3NF entity modeling, `docs/erd_diagram.pdf`, cardinality & junction table design, full PDF design document |
-| **Patience Okyere Agyapong** | Database Security & JSON Modeling | Security triggers, PII masking view (`vw_masked_transactions`), RBAC permissions, `transaction_party.json`, `user.json`, SQL-to-JSON mapping |
+| **Patience Okyere Agyapong** | Database Security  | Security triggers, PII masking view (`vw_masked_transactions`), RBAC permissions, `transaction_party.json`, `user.json`, SQL-to-JSON mapping |
 | **Rebecca Adhiambo Oduor** | Database Implementation & Project Tracking | `database/database_setup.sql` DDL/DML & value insertion, data dictionary verification, Scrum board management, team participation sheet & test screenshots |
