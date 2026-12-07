@@ -85,7 +85,7 @@ The `momo_sms_db` database is normalized to **Third Normal Form (3NF)** across *
 The schemas in [`examples/json_schemas.json`](examples/json_schemas.json) represent each SQL entity and demonstrate how normalized relational records serialize into nested JSON payloads for REST API responses:
 
 * **Data Type Serialization:** Maps SQL `DECIMAL` columns to JSON numbers, `DATETIME` fields to ISO-8601 strings, and `ENUM` types to constrained string values.
-* **Nested API Payloads:** Resolves foreign keys (`category_id`, `sender_id`, `receiver_id`) into embedded `category` and `participants` (`sender` / `receiver`) objects, alongside an array of related `system_logs`, allowing API clients to fetch full transaction context in a single response.
+* **Nested API Payloads:** Resolves foreign keys (`category_id`, `sender_id`, `receiver_id`) into embedded `category and participants` (`sender` / `receiver`) objects, alongside an array of related `system_logs`, allowing API clients to fetch full transaction context in a single response.
 
 ---
 
