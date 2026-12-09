@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS transactions (
         REFERENCES transaction_categories(category_id) ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT chk_amount_positive CHECK (amount > 0),
     CONSTRAINT chk_fee_non_negative CHECK (fee >= 0),
-    CONSTRAINT chk_balance_non_negative CHECK (balance_after IS NULL OR balance_after >= 0)
+    CONSTRAINT chk_balance_non_negative CHECK (balance_after IS NULL OR balance_after >= 0),
 ) ENGINE=InnoDB COMMENT='Core table storing all parsed MTN MoMo financial transactions';
 
 
@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS system_logs (
     log_id INT AUTO_INCREMENT PRIMARY KEY COMMENT 'Unique identifier for each system log entry',
     transaction_id INT NULL COMMENT 'FK referencing transactions (failed parses may have no transaction)',
     log_level ENUM('INFO', 'WARNING', 'ERROR') NOT NULL COMMENT 'Severity level of the log event',
-    event_type VARCHAR(50) NOT NULL COMMENT 'Event classification (PARSED, INSERTED, DUPLICATE, PARSE_FAILED)',
+    event_type VARCHAR(50) NOT NULL COMMENT 'Event classification (PARSED, INSERTED, DUPLICATE, MISSING_TX_ID, PARSE_FAILED)',
     message TEXT NOT NULL COMMENT 'Detailed log message or error description',
     source_sms_date BIGINT NULL COMMENT 'Raw SMS epoch millisecond date attribute for tracing',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Timestamp when the log was recorded',
@@ -105,8 +105,8 @@ INSERT INTO transaction_categories (category_name, ussd_code, direction, descrip
 INSERT INTO transactions ( category_id, financial_tx_id, external_tx_id, amount, fee, balance_after, currency, transaction_datetime, sms_received_at, sender_message, status, raw_sms_body ) VALUES 
 (1, '76662021700', NULL, 2000.00, 0.00, 2000.00, 'RWF', '2024-05-10 16:30:51', '2024-05-10 16:30:58', NULL, 'completed', 'You have received 2000 RWF from Jane Smith (*********013) on your mobile money account at 2024-05-10 16:30:51. Message from sender: . Your new balance:2000 RWF. Financial Transaction Id: 76662021700.'), 
 (3, '73214484437', NULL, 1000.00, 0.00, 1000.00, 'RWF', '2024-05-10 16:31:39', '2024-05-10 16:31:46', NULL, 'completed', 'TxId: 73214484437. Your payment of 1,000 RWF to Jane Smith 12845 has been completed at 2024-05-10 16:31:39. Your new balance: 1,000 RWF. Fee was 0 RWF.'), 
-(4, '11300000001', NULL, 40000.00, 0.00, 40400.00, 'RWF', '2024-05-11 18:43:49', '2024-05-11 18:45:36', NULL, 'completed', '*113*R*A bank deposit of 40000 RWF has been added to your mobile money account at 2024-05-11 18:43:49. Your NEW BALANCE :40400 RWF. Cash Deposit::CASH::::0::250795963036.Thank you for using MTN MobileMoney.*EN#'), 
-(2, '16500000001', NULL, 10000.00, 100.00, 28300.00, 'RWF', '2024-05-11 20:34:47', '2024-05-11 20:34:55', NULL, 'completed', '*165*S*10000 RWF transferred to Samuel Carter (250791666666) from 36521838 at 2024-05-11 20:34:47 . Fee was: 100 RWF. New balance: 28300 RWF.'), 
+(4, NULL, NULL, 40000.00, 0.00, 40400.00, 'RWF', '2024-05-11 18:43:49', '2024-05-11 18:45:36', NULL, 'completed', '*113*R*A bank deposit of 40000 RWF has been added to your mobile money account at 2024-05-11 18:43:49. Your NEW BALANCE :40400 RWF. Cash Deposit::CASH::::0::250795963036.Thank you for using MTN MobileMoney.*EN#'), 
+(2, NULL, NULL, 10000.00, 100.00, 28300.00, 'RWF', '2024-05-11 20:34:47', '2024-05-11 20:34:55', NULL, 'completed', '*165*S*10000 RWF transferred to Samuel Carter (250791666666) from 36521838 at 2024-05-11 20:34:47 . Fee was: 100 RWF. New balance: 28300 RWF.'), 
 (5, '14103506143', NULL, 4000.00, 0.00, 800.00, 'RWF', '2024-05-26 13:31:00', '2024-05-26 13:31:07', NULL, 'completed', '*162*TxId:14103506143*S*Your payment of 4000 RWF to MTN Cash Power with token 72962-79980-44699-06073 has been completed at 2024-05-26 13:31:00. Fee was 0 RWF. Your new balance: 800 RWF . Message: - -. *EN#'); 
 
 INSERT INTO transaction_parties (transaction_id, party_role, user_id) VALUES
@@ -124,12 +124,12 @@ INSERT INTO transaction_parties (transaction_id, party_role, user_id) VALUES
 INSERT INTO system_logs (transaction_id, log_level, event_type, message, source_sms_date) VALUES
 (1, 'INFO', 'INSERTED', 'Successfully parsed and inserted incoming P2P transfer 76662021700', 1715351458724),
 (2, 'INFO', 'INSERTED', 'Successfully parsed and inserted merchant payment 73214484437', 1715351506754),
-(3, 'INFO', 'INSERTED', 'Bank deposit of 40000 RWF recorded', 1715445936412),
-(4, 'WARNING', 'DUPLICATE', 'Duplicate SMS skipped during batch re-run check', 1715452495316),
-(NULL, 'ERROR', 'PARSE_FAILED', 'OTP verification SMS ignored (not a financial transaction)', 1716722251279); 
+(3, 'WARNING', 'MISSING_TX_ID', 'Bank deposit SMS has no transaction id', 1715445936412),
+(4, 'WARNING', 'MISSING_TX_ID', 'Transfer SMS has no transaction id', 1715452495316),
+(2, 'WARNING', 'DUPLICATE', 'Duplicate SMS skipped during batch re-run check', 1715351506754),
+(NULL, 'ERROR', 'PARSE_FAILED', 'OTP verification SMS ignored (not a financial transaction)', 1716722251279);
 
-
--- Part 4: Trigger that protects the original SMS text
+-- Part 4a: Trigger that protects the original SMS text
 
 DROP TRIGGER IF EXISTS trg_tx_protect_raw_sms;
 DELIMITER //
@@ -144,14 +144,14 @@ BEGIN
 END//
 DELIMITER ;
 
--- Part 5: Triggers for validating transaction security and accuracy
+-- Part 4b: Triggers for validating transaction security and accuracy
 DROP TRIGGER IF EXISTS trg_tx_validate_security;
 DELIMITER //
 CREATE TRIGGER trg_tx_validate_security
 BEFORE INSERT ON transactions
 FOR EACH ROW
 BEGIN
-  IF LOWER(NEW.raw_sms_body) LIKE '%one-time password%' OR LOWER(NEW.raw_sms_body) LIKE '%otp%' THEN
+    IF LOWER(NEW.raw_sms_body) REGEXP '(^|[^a-z])otp([^a-z]|$)' OR LOWER(NEW.raw_sms_body) LIKE '%one-time password%' THEN
     SIGNAL SQLSTATE '45000'
       SET MESSAGE_TEXT = 'SECURITY VIOLATION: OTP messages cannot be stored in transactions';
   END IF;
